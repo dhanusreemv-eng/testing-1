@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trackify - Personal Finance</title>
+    <meta name="description" content="Trackify dashboard for monitoring expenses and income.">
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+    <div class="app-container" id="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="auth-logo mb-4">
+                <i class="fa-solid fa-wallet" style="color: var(--accent-primary);"></i> Trackify
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" id="nav-dashboard" data-target="view-dashboard">
+                        <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-transactions" data-target="view-transactions">
+                        <i class="fa-solid fa-list-ul"></i> Transactions
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-budget" data-target="view-budget">
+                        <i class="fa-solid fa-calculator"></i> Budget
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-goals" data-target="view-goals">
+                        <i class="fa-solid fa-bullseye"></i> Goals
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-reports" data-target="view-reports">
+                        <i class="fa-solid fa-chart-line"></i> Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-calendar" data-target="view-calendar">
+                        <i class="fa-regular fa-calendar"></i> Calendar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-recurring" data-target="view-recurring">
+                        <i class="fa-solid fa-rotate"></i> Recurring
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-categories" data-target="view-categories">
+                        <i class="fa-solid fa-tags"></i> Categories
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-export" data-target="view-export">
+                        <i class="fa-solid fa-file-export"></i> Export
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-settings" data-target="view-settings">
+                        <i class="fa-solid fa-gear"></i> Settings
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Offline Banner -->
+            <div id="offline-banner" class="offline-banner" style="display: none;">
+                <i class="fa-solid fa-wifi"></i> Backend is offline. Some data may not update.
+            </div>
+
+            <!-- Topbar -->
+            <header class="topbar">
+                <button class="btn btn-outline d-none" id="btn-menu" style="display: none;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2 id="greeting">Dashboard</h2>
+                
+                <div class="user-profile">
+                    <span id="user-name" class="text-secondary">Guest User</span>
+                    <div class="avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 1. DASHBOARD VIEW -->
+            <div id="view-dashboard" class="view-section active">
+                
+                <!-- Welcome Section -->
+                <div class="welcome-section mb-4">
+                    <h3 id="dash-greeting">Welcome back, <span id="dash-user-name">Guest User</span>!</h3>
+                    <p class="text-secondary" style="font-size: 0.95rem;">
+                        <i class="fa-regular fa-calendar"></i> <span id="dash-current-month">October 2023</span> | 
+                        <span id="dash-financial-health" class="text-success"><i class="fa-solid fa-check-circle"></i> Your spending is under control this month.</span>
+                    </p>
+                </div>
+
+                <!-- Budget Alerts -->
+                <div id="dash-budget-alerts" class="mb-4">
+                    <!-- Populated dynamically if there are alerts -->
+                </div>
+
+                <!-- Main Summary Cards -->
+                <div class="summary-grid mb-4" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    <div class="summary-card glass-panel card-balance">
+                        <div class="summary-title">Total Balance <i class="fa-solid fa-wallet text-secondary"></i></div>
+                        <div class="summary-amount" id="total-balance">₹0.00</div>
+                    </div>
+                    <div class="summary-card glass-panel card-income">
+                        <div class="summary-title">Total Income <i class="fa-solid fa-arrow-trend-up text-success"></i></div>
+                        <div class="summary-amount text-success" id="total-income">₹0.00</div>
+                    </div>
+                    <div class="summary-card glass-panel card-expense">
+                        <div class="summary-title">Total Expense <i class="fa-solid fa-arrow-trend-down text-danger"></i></div>
+                        <div class="summary-amount text-danger" id="total-expense">₹0.00</div>
+                    </div>
+                    <div class="summary-card glass-panel" style="border-top: 4px solid var(--accent-secondary)">
+                        <div class="summary-title">Monthly Savings <i class="fa-solid fa-piggy-bank text-secondary"></i></div>
+                        <div class="summary-amount text-primary" id="dash-monthly-savings">₹0.00</div>
+                    </div>
+                    <div class="summary-card glass-panel" style="border-top: 4px solid #f59e0b">
+                        <div class="summary-title">Budget Used <i class="fa-solid fa-chart-pie text-secondary"></i></div>
+                        <div class="summary-amount text-warning" id="dash-budget-used">0%</div>
+                    </div>
+                    <div class="summary-card glass-panel" style="border-top: 4px solid #8b5cf6">
+                        <div class="summary-title">Goal Progress <i class="fa-solid fa-bullseye text-secondary"></i></div>
+                        <div class="summary-amount" style="color: #8b5cf6" id="dash-goal-progress">0%</div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="mb-4 glass-panel p-3" style="display: flex; gap: 10px; flex-wrap: wrap; border-radius: 12px; justify-content: center;">
+                    <button class="btn btn-primary" id="btn-quick-add-income"><i class="fa-solid fa-plus"></i> Add Income</button>
+                    <button class="btn btn-outline text-danger" id="btn-quick-add-expense" style="border-color: var(--danger);"><i class="fa-solid fa-minus"></i> Add Expense</button>
+                    <button class="btn btn-outline text-success" id="btn-quick-add-goal" style="border-color: var(--success);"><i class="fa-solid fa-bullseye"></i> Add Goal</button>
+                    <button class="btn btn-outline text-secondary" id="btn-quick-reports"><i class="fa-solid fa-chart-line"></i> View Reports</button>
+                </div>
+
+                <div class="charts-grid">
+                    <!-- Charts -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div class="chart-card glass-panel">
+                            <div class="chart-header">
+                                <h3 style="font-size: 1.1rem; font-weight: 600;">Income vs Expense</h3>
+                            </div>
+                            <canvas id="monthlyChart" height="220"></canvas>
+                        </div>
+                        <div class="chart-card glass-panel">
+                            <div class="chart-header">
+                                <h3 style="font-size: 1.1rem; font-weight: 600;">Expenses by Category</h3>
+                            </div>
+                            <canvas id="categoryChart" height="220"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Side Panels (Insights, Goals, Transactions) -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        
+                        <!-- Spending Insights -->
+                        <div class="glass-panel p-4">
+                            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;">Spending Insights</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <div class="text-secondary" style="font-size: 0.85rem;">Highest Category</div>
+                                    <div id="dash-insight-highest" class="font-weight-bold">None</div>
+                                </div>
+                                <div>
+                                    <div class="text-secondary" style="font-size: 0.85rem;">Daily Avg Expense</div>
+                                    <div id="dash-insight-daily" class="text-danger font-weight-bold">₹0.00</div>
+                                </div>
+                                <div>
+                                    <div class="text-secondary" style="font-size: 0.85rem;">This Month's Exp</div>
+                                    <div id="dash-insight-month-exp" class="text-danger font-weight-bold">₹0.00</div>
+                                </div>
+                                <div>
+                                    <div class="text-secondary" style="font-size: 0.85rem;">Savings %</div>
+                                    <div id="dash-insight-savings-pct" class="text-success font-weight-bold">0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Goal Preview Section -->
+                        <div class="glass-panel p-4">
+                            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;">Top Goals</h3>
+                            <div id="dash-goals-preview">
+                                <div class="text-center text-secondary py-2">Loading goals...</div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Transactions Section -->
+                        <div class="transactions-section glass-panel p-4">
+                            <div class="section-header" style="margin-bottom: 1rem;">
+                                <h3 style="font-size: 1.1rem; font-weight: 600;">Recent Transactions</h3>
+                                <button class="btn btn-sm btn-outline text-secondary" id="btn-quick-transactions" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">View All</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table" style="font-size: 0.9rem;">
+                                    <tbody id="dashboard-transaction-list">
+                                        <tr><td colspan="4" class="text-center text-secondary py-2">Loading...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End Dashboard View -->
+
+            <!-- 2. TRANSACTIONS VIEW -->
+            <div id="view-transactions" class="view-section" style="display: none;">
+                <div class="mb-4 glass-panel p-3" style="border-radius: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input type="text" id="filter-search" class="form-control" placeholder="Search description..." style="flex: 1; min-width: 200px;">
+                    <select id="filter-type" class="form-control" style="width: auto;">
+                        <option value="all">All Types</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                    <select id="filter-category" class="form-control" style="width: auto;">
+                        <option value="all">All Categories</option>
+                        <!-- Populated dynamically -->
+                    </select>
+                    <input type="month" id="filter-month" class="form-control" style="width: auto;">
+                </div>
+
+                <div class="transactions-section glass-panel">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="full-transaction-list">
+                                <tr><td colspan="5" class="text-center text-secondary py-4">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> <!-- End Transactions View -->
+
+            <!-- 3. BUDGET VIEW -->
+            <div id="view-budget" class="view-section" style="display: none;">
+                <div class="mb-4" style="display: flex; justify-content: space-between; align-items: center;">
+                    <p class="text-secondary">Set monthly budgets for your expense categories.</p>
+                    <button class="btn btn-primary" id="btn-add-budget">
+                        <i class="fa-solid fa-plus"></i> Add Budget
+                    </button>
+                </div>
+                <div class="goals-grid" id="budget-list">
+                    <!-- Budgets populated here -->
+                </div>
+            </div>
+
+            <!-- 4. GOALS VIEW -->
+            <div id="view-goals" class="view-section" style="display: none;">
+                <div class="mb-4" style="display: flex; justify-content: space-between; align-items: center;">
+                    <p class="text-secondary">Track your savings targets and financial milestones.</p>
+                    <button class="btn btn-primary" id="btn-add-goal">
+                        <i class="fa-solid fa-plus"></i> Add Goal
+                    </button>
+                </div>
+                <div class="goals-grid" id="goals-list">
+                    <div class="text-center text-secondary py-4 w-100">Loading goals...</div>
+                </div>
+            </div>
+
+            <!-- 5. REPORTS VIEW -->
+            <div id="view-reports" class="view-section" style="display: none;">
+                <div class="summary-grid mb-4">
+                    <div class="summary-card glass-panel">
+                        <div class="summary-title text-secondary">Savings Rate</div>
+                        <div class="summary-amount text-primary" id="report-savings-rate">0%</div>
+                    </div>
+                    <div class="summary-card glass-panel">
+                        <div class="summary-title text-secondary">Avg. Daily Expense</div>
+                        <div class="summary-amount text-danger" id="report-daily-avg">₹0.00</div>
+                    </div>
+                    <div class="summary-card glass-panel">
+                        <div class="summary-title text-secondary">Highest Category</div>
+                        <div class="summary-amount text-warning" id="report-highest-cat">None</div>
+                    </div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card glass-panel" style="grid-column: span 2;">
+                        <div class="chart-header">
+                            <h3 style="font-size: 1.1rem; font-weight: 600;">Income vs Expense History</h3>
+                        </div>
+                        <canvas id="reportHistoryChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. CALENDAR VIEW -->
+            <div id="view-calendar" class="view-section" style="display: none;">
+                <div class="glass-panel p-4">
+                    <h3 class="mb-4">Recent & Upcoming Timeline</h3>
+                    <div id="timeline-container" class="timeline">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. RECURRING VIEW -->
+            <div id="view-recurring" class="view-section" style="display: none;">
+                <div class="mb-4" style="display: flex; justify-content: space-between; align-items: center;">
+                    <p class="text-secondary">Manage your subscriptions and recurring bills.</p>
+                    <button class="btn btn-primary" id="btn-add-recurring">
+                        <i class="fa-solid fa-plus"></i> Add Recurring
+                    </button>
+                </div>
+                <div class="goals-grid" id="recurring-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- 8. CATEGORIES VIEW -->
+            <div id="view-categories" class="view-section" style="display: none;">
+                <div class="mb-4" style="display: flex; justify-content: space-between; align-items: center;">
+                    <p class="text-secondary">Manage transaction categories.</p>
+                    <button class="btn btn-primary" id="btn-add-category">
+                        <i class="fa-solid fa-plus"></i> Add Category
+                    </button>
+                </div>
+                <div class="glass-panel p-4">
+                    <div class="category-badges" id="category-badges-container" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. EXPORT VIEW -->
+            <div id="view-export" class="view-section" style="display: none;">
+                <div class="glass-panel p-4 text-center">
+                    <i class="fa-solid fa-file-csv fa-4x mb-4 text-primary"></i>
+                    <h3>Export Your Data</h3>
+                    <p class="text-secondary mb-4">Download all your transactions as a CSV file for backup or analysis in Excel.</p>
+                    <button class="btn btn-primary" id="btn-export-csv">
+                        <i class="fa-solid fa-download"></i> Download CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10. SETTINGS VIEW -->
+            <div id="view-settings" class="view-section" style="display: none;">
+                <div class="glass-panel p-4" style="max-width: 600px; margin: 0 auto;">
+                    <h3 class="mb-4">App Settings</h3>
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label class="form-label">Display Name</label>
+                            <input type="text" id="set-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Monthly Income</label>
+                            <input type="number" id="set-income" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Savings Target</label>
+                            <input type="number" id="set-savings" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Currency Symbol</label>
+                            <input type="text" id="set-currency" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Theme</label>
+                            <select id="set-theme" class="form-control">
+                                <option value="dark">Dark Mode</option>
+                                <option value="light">Light Mode (Beta)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mt-2">Save Settings</button>
+                    </form>
+
+                    <hr style="border-color: rgba(255,255,255,0.1); margin: 30px 0;">
+
+                        <h4 class="mb-3">Demo Data</h4>
+                        <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+                            <button class="btn btn-outline" id="btn-load-demo" style="flex: 1;"><i class="fa-solid fa-download"></i> Load Demo Data</button>
+                            <button class="btn btn-outline text-warning" id="btn-clear-demo" style="flex: 1; border-color: var(--warning);"><i class="fa-solid fa-eraser"></i> Clear Data</button>
+                        </div>
+
+                    <h4 class="text-danger mb-3">Danger Zone</h4>
+
+                    <button class="btn btn-outline w-100 text-danger" id="btn-clear-data" style="border-color: var(--danger);">
+                        <i class="fa-solid fa-trash"></i> Reset All Data
+                    </button>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Bottom Navigation for Mobile -->
+        <nav class="bottom-nav">
+            <a href="#" class="bottom-nav-link active" data-target="view-dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="bottom-nav-link" data-target="view-transactions">
+                <i class="fa-solid fa-list-ul"></i>
+                <span>Txns</span>
+            </a>
+            <a href="#" class="bottom-nav-link" data-target="view-budget">
+                <i class="fa-solid fa-calculator"></i>
+                <span>Budget</span>
+            </a>
+            <a href="#" class="bottom-nav-link" data-target="view-goals">
+                <i class="fa-solid fa-bullseye"></i>
+                <span>Goals</span>
+            </a>
+            <a href="#" class="bottom-nav-link" data-target="view-reports">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Reports</span>
+            </a>
+            <a href="#" class="bottom-nav-link" data-target="view-settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Add/Edit Transaction Modal -->
+    <div class="modal-backdrop" id="transaction-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3 id="transaction-modal-title">Add Transaction</h3>
+                <button class="btn-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="transaction-form">
+                <input type="hidden" id="t-id"> <!-- For editing -->
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select id="t-type" class="form-control" required>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="t-amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="t-category" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="t-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" id="t-desc" class="form-control" placeholder="What was this for?" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Payment Mode</label>
+                    <select id="t-payment" class="form-control" required>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes (Optional)</label>
+                    <textarea id="t-notes" class="form-control" placeholder="Any additional notes" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Goal Modals -->
+    <div class="modal-backdrop" id="goal-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Create Goal</h3>
+                <button class="btn-close" id="btn-close-goal-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="goal-form">
+                <div class="form-group">
+                    <label class="form-label">Goal Name</label>
+                    <input type="text" id="g-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Amount</label>
+                    <input type="number" id="g-target" class="form-control" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Date (Optional)</label>
+                    <input type="date" id="g-date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority</label>
+                    <select id="g-priority" class="form-control">
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Save Goal</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="fund-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Add Funds</h3>
+                <button class="btn-close" id="btn-close-fund-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="fund-form">
+                <input type="hidden" id="f-goal-id">
+                <div class="form-group">
+                    <label class="form-label">Amount to Add</label>
+                    <input type="number" id="f-amount" class="form-control" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Add Funds</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div class="modal-backdrop" id="budget-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Add Budget</h3>
+                <button class="btn-close" id="btn-close-budget-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="budget-form">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="b-category" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Month</label>
+                    <input type="month" id="b-month" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Budget Amount</label>
+                    <input type="number" id="b-amount" class="form-control" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Save Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recurring Modal -->
+    <div class="modal-backdrop" id="recurring-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Add Recurring Payment</h3>
+                <button class="btn-close" id="btn-close-recurring-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="recurring-form">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" id="r-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="r-amount" class="form-control" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="r-category" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Frequency</label>
+                    <select id="r-frequency" class="form-control" required>
+                        <option value="Daily">Daily</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Monthly">Monthly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Next Due Date</label>
+                    <input type="date" id="r-date" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Save Recurring</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal-backdrop" id="category-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Add Custom Category</h3>
+                <button class="btn-close" id="btn-close-category-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="category-form">
+                <div class="form-group">
+                    <label class="form-label">Category Name</label>
+                    <input type="text" id="c-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select id="c-type" class="form-control" required>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                        <option value="both">Both</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Save Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- App JS -->
+    <script src="js/app.js?v=3"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js?v=2').then(reg => {
+                    console.log('ServiceWorker registration successful');
+                }).catch(err => {
+                    console.error('ServiceWorker registration failed:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
